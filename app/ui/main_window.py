@@ -282,7 +282,7 @@ class MainWindow(QMainWindow):
             subtitle="Fotoğraf tipi ve düzen seçeneklerini belirleyin",
             show_frame=False
         )
-        right_card.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Expanding)
+        right_card.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Preferred)
 
         content_layout = right_card.get_content_layout()
 
@@ -322,6 +322,9 @@ class MainWindow(QMainWindow):
         self.single_progress_label.setStyleSheet(Styles.LABEL_SECONDARY)
         self.single_progress_label.setVisible(False)
         content_layout.addWidget(self.single_progress_label)
+        
+        # Push extra space to bottom
+        content_layout.addStretch()
 
         container_layout.addWidget(right_card)
         parent_layout.addWidget(container, 1)
@@ -568,11 +571,15 @@ class MainWindow(QMainWindow):
 
     def _update_credit_display(self):
         username = self.user.email.split("@")[0].capitalize() if self.user.email else "Kullanıcı"
-        self.welcome_label.setText(f"Hoş geldin, {username}. {self.user_credits} Adet Hakkınız Kaldı.")
+        if hasattr(self, 'welcome_label'):
+            self.welcome_label.setText(f"Hoş geldin, {username}. {self.user_credits} Adet Hakkınız Kaldı.")
         self._update_process_button_state()
-        self.batch_page.set_credit_balance(self.user_credits)
+        if hasattr(self, 'batch_page'):
+            self.batch_page.set_credit_balance(self.user_credits)
 
     def _update_process_button_state(self):
+        if not hasattr(self, 'process_btn'):
+            return
         can_process = bool(self.input_path and self.output_dir and self.user_credits > 0)
         self.process_btn.setEnabled(can_process)
         self.process_btn.setText("İşlemi Başlat" if self.user_credits > 0 else "Hak Yok")
